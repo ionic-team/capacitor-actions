@@ -1,5 +1,5 @@
-name: 'Publish Capacitor'
-description: 'Publish Capacitor to NPM'
+name: 'NPM Run - Capacitor'
+description: 'Run NPM commands after capacitor toolchain setup'
 inputs:
   working-directory:
     description: 'Package working directory'

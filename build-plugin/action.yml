@@ -3,7 +3,8 @@ description: 'Build Plugin for Capacitor'
 inputs:
   working-directory:
     description: 'Package working directory'
-    required: true
+    required: false
+    default: '.'
   gh-token:
     description: 'Github Token'
     required: true
