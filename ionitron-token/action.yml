@@ -1,0 +1,53 @@
+name: 'Enable Ionitron'
+description: "Gets Ionitron's Token, Setup its Git User"
+inputs:
+  client-key:
+    description: 'Ionitron Prime Bot AppId'
+    required: true
+  private-key:
+    description: 'Ionitron Prime Bot Private Key'
+    required: true
+outputs:
+  app-slug:
+    description: "Ionitron's App Slug"
+    value: ${{ steps.app-token.outputs.app-slug }}
+  token:
+    description: "Ionitron's Token"
+    value: ${{ steps.app-token.outputs.token }}
+  id:
+    description: "Ionitron's User Id"
+    value: ${{ steps.get-user-id.outputs.user-id }}
+  name:
+    description: "Ionitron's Name"
+    value: '${{ steps.app-token.outputs.app-slug }}[bot]'
+  email:
+    description: "Ionitron's Email"
+    value: '${{ steps.get-user-id.outputs.user-id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com'
+
+runs:
+  using: 'composite'
+  steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ inputs.client-key }}
+          private-key: ${{ inputs.private-key }}
+          permission-contents: write
+      - name: Get GitHub App User ID
+        id: get-user-id
+        shell: bash
+        run: echo "user-id=$(gh api "/users/${STEPS_APP_TOKEN_OUTPUTS_APP_SLUG}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          STEPS_APP_TOKEN_OUTPUTS_APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+      - name: Setup Git
+        id: setup-git
+        shell: bash
+        run: |
+          git config --global user.name '${STEPS_APP_TOKEN_OUTPUTS_APP_SLUG}[bot]'
+          git config --global user.email '${STEPS_GET_USER_ID_OUTPUTS_USER_ID}+${STEPS_APP_TOKEN_OUTPUTS_APP_SLUG}[bot]@users.noreply.github.com'
+          gh auth setup-git
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          STEPS_APP_TOKEN_OUTPUTS_APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          STEPS_GET_USER_ID_OUTPUTS_USER_ID: ${{ steps.get-user-id.outputs.user-id }}

@@ -1,25 +1,27 @@
 name: 'Setup Tools'
 description: 'Setup tools needed in repo'
 inputs:
-  working-directory: 
+  working-directory:
     description: 'Package working directory'
     required: true
   gh-token:
+    description: 'Github Token'
     required: true
   xcode-version:
     description: "Xcode version to build with"
     required: false
-    default: 27.0
+    default: '27.0'
 
 runs:
   using: 'composite'
   steps:
     - name: Checkout Repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         token: ${{ inputs.gh-token }}
+        persist-credentials: false
     - name: Install Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: 24
     - name: Install dependencies
@@ -29,4 +31,6 @@ runs:
     - name: Set Xcode ${{ inputs.xcode-version }}  # minimum support Xcode version by Capacitor 8
       if: runner.os == 'macOS'
       shell: bash
-      run: sudo xcode-select --switch /Applications/Xcode_${{ inputs.xcode-version }}.app
+      run: sudo xcode-select --switch /Applications/Xcode_${INPUTS_XCODE_VERSION}.app
+      env:
+        INPUTS_XCODE_VERSION: ${{ inputs.xcode-version }}
