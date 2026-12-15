@@ -1,10 +1,12 @@
 name: 'Build Capacitor Plugin'
 description: 'Build Plugin for Capacitor'
 inputs:
-  working-directory: 
-    description: 'package working directory'
-    required: true
+  working-directory:
+    description: 'Package working directory'
+    required: false
+    default: '.'
   gh-token:
+    description: 'Github Token'
     required: true
 
 runs:
@@ -12,7 +14,7 @@ runs:
   steps:
     - name: 'Setup Environment'
       id: setup
-      uses: ionic-team/capacitor-actions/setup-tools@v1.0.0
+      uses: ionic-team/capacitor-actions/setup-tools@61a64f52f537ea77e022ab1e09ee4ae28202b0a0 # v1.0.0
       with:
         working-directory: ${{ inputs.working-directory }}
         gh-token: ${{ github.token }}
